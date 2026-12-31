@@ -1,6 +1,38 @@
 <!DOCTYPE html>
 <html lang="th">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<script>
+/* แก้ iPad/iPhone ไม่มีเสียง (ทำงานเฉพาะอุปกรณ์ iOS) */
+(function(){
+  var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(!ios) return;
+  var list=[], quiet=null, C=window.AudioContext||window.webkitAudioContext;
+  if(C){
+    var W=class extends C{ constructor(){ super(...arguments); var c=this; list.push(c); c.addEventListener('statechange',function(){ if(c.state==='running') c.ran=true; }); } };
+    window.AudioContext=window.webkitAudioContext=W;
+  }
+  function session(){
+    try{
+      if(navigator.audioSession){ navigator.audioSession.type='playback'; return; }
+      if(!quiet){
+        var n=4000, b=new Uint8Array(44+n), v=new DataView(b.buffer), w=function(o,t){ for(var i=0;i<t.length;i++) b[o+i]=t.charCodeAt(i); };
+        w(0,'RIFF'); v.setUint32(4,36+n,true); w(8,'WAVEfmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+        v.setUint32(24,8000,true); v.setUint32(28,8000,true); v.setUint16(32,1,true); v.setUint16(34,8,true); w(36,'data'); v.setUint32(40,n,true); b.fill(128,44);
+        quiet=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));
+        quiet.loop=true; quiet.setAttribute('playsinline','');
+      }
+      if(quiet.paused){ var p=quiet.play(); if(p) p.catch(function(){}); }
+    }catch(e){}
+  }
+  function unlock(){
+    session();
+    list.forEach(function(c){ if(c.state==='running') c.ran=true; if(c.state==='interrupted'||(c.state==='suspended'&&!c.ran)) c.resume(); });
+  }
+  session();
+  ['touchend','click'].forEach(function(t){ document.addEventListener(t,unlock,true); });
+  document.addEventListener('visibilitychange',function(){ if(quiet){ if(document.hidden) quiet.pause(); else session(); } });
+})();
+</script><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ดินแดนสามก๊ก</title>
 <script>
 // ลิงก์ Apps Script ของเกม (ลงท้ายด้วย /exec) ถ้าลิงก์เปลี่ยน แก้บรรทัดถัดไปที่เดียว
