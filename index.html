@@ -138,6 +138,8 @@ textarea{font:500 18px/1.6 Sarabun,sans-serif;width:100%;min-height:150px;paddin
  .cap{flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px max(18px,env(safe-area-inset-bottom))}.cap .act button{flex:1}.dots{gap:4px}.dots button{width:30px;min-height:36px;font-size:14px}.act button{flex:1 1 130px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.cpk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.cpk button{display:block;padding:5px 5px 6px;background:#fffaf0;color:var(--ink,#3b1f10);border:3px solid #e0c48c;border-radius:11px;font:600 14px/1.3 Kanit,sans-serif;box-shadow:none;min-width:0}.cpk img{width:100%;display:block;border-radius:5px;margin-bottom:5px}.cpk span{white-space:nowrap}.cpk [aria-pressed=true]{border-color:#1f7a4c;background:#e6f4ea;color:#1f7a4c}@media(max-width:420px){.cpk{gap:6px}.cpk button{font-size:12.5px;padding:4px}}
+.cdm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.cdm button{display:grid;justify-items:center;gap:6px;padding:10px 4px;white-space:nowrap;min-width:0}.cdm i{width:64px;height:64px;border-radius:50%;border:3px solid #d9a32f;background-repeat:no-repeat;display:block}
 </style>
 <div id="load">กำลังกางแผนที่ดินแดนสามก๊ก…</div>
 <canvas id="cv" aria-label="กระดานดินแดนสามก๊กแบบสามมิติ"></canvas>
@@ -812,65 +814,111 @@ var W=(function(){
 
  /* ===== เกียรติบัตร ===== */
  function mine(){return V.pl.filter(function(p){return mySeat(p.i)}).map(function(p){var o={},s=mySeat(p.i);for(var k in p)o[k]=p[k];o.full=s.name||p.name;return o})}
- function certs(l){if(l.length===1)return cert(l[0]);openMod('<h2 style="color:var(--red)">เลือกชื่อบนเกียรติบัตร</h2><div class="act" style="margin-top:14px">'+l.map(function(p,i){return'<button type="button" class="j" data-z="'+i+'">'+E(p.full)+'</button>'}).join('')+'</div><div class="act" style="margin-top:10px"><button class="o" id="cls">กลับ</button></div>','cert');$('mod').onclick=function(e){var b=e.target.closest('[data-z]');if(b)cert(l[+b.dataset.z],l)};$('cls').onclick=function(){closeMod();settle()}}
+ // หน้าตัวอย่างสำหรับครู เปิดด้วย ?cert ต่อท้ายลิงก์ มีคำว่า ตัวอย่าง ทุกใบ และไม่มีลายเซ็น
+ function demoCert(){var l=Object.keys(CH).map(function(k,i){return{i:i,ch:k,name:'ตัวอย่าง',full:'ตัวอย่าง ชื่อนักเรียน',ok:6,no:2,fc:2,fs:0,done:true,score:215,demo:1}});l.demo=1;certs(l)}
+ function demoList(l){openMod('<h2 style="color:var(--red)">ดูตัวอย่างเกียรติบัตร</h2><p style="margin-top:4px">'+X('เลือกตัวละครเพื่อดูครบทั้ง 3 แบบ โดยไม่ต้องเล่นเกม')+'</p><div class="cdm">'+l.map(function(p,i){return'<button type="button" class="o" data-z="'+i+'"><i style="'+face(p.ch)+'"></i>'+CH[p.ch].n+'</button>'}).join('')+'</div><div class="act"><button class="j" id="cls">ไปหน้าแรกของเกม</button></div>','cert');$('mod').onclick=function(e){var b=e.target.closest('[data-z]');if(b)cert(l[+b.dataset.z],l)};$('cls').onclick=function(){location.href=location.pathname}}
+ function certs(l){if(l.demo)return demoList(l);if(l.length===1)return cert(l[0]);openMod('<h2 style="color:var(--red)">เลือกชื่อบนเกียรติบัตร</h2><div class="act" style="margin-top:14px">'+l.map(function(p,i){return'<button type="button" class="j" data-z="'+i+'">'+E(p.full)+'</button>'}).join('')+'</div><div class="act" style="margin-top:10px"><button class="o" id="cls">กลับ</button></div>','cert');$('mod').onclick=function(e){var b=e.target.closest('[data-z]');if(b)cert(l[+b.dataset.z],l)};$('cls').onclick=function(){closeMod();settle()}}
  function loadImg(u){return new Promise(function(r){var i=new Image();i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src=u})}
  function getSign(p){var s=mySeat(p.i);return new Promise(function(r){if(!GAS||!V||!V.rec||!s)return r(null);var t=setTimeout(function(){r(null)},6000),f=function(j){clearTimeout(t);try{r(j?JSON.parse(j):null)}catch(e){r(null)}};google.script.run.withSuccessHandler(f).withFailureHandler(function(){f('')}).sign(R.code,s.tok)}).catch(function(){return null})}
  // วาดลายเซ็นเป็นเส้นหมึกน้ำเงิน หนาบางตามจังหวะปากกา
  function drawSign(g,a,x,y,h,lw){var mx=0,k=h/1000,i,j,n=14;a.forEach(function(p){if(p[0]>mx)mx=p[0]});x-=mx*k/2;g.save();g.strokeStyle=g.fillStyle='#1a3f9e';g.lineCap=g.lineJoin='round';
   function c(p0,p1,p2,p3,t){return .5*(2*p1+(p2-p0)*t+(2*p0-5*p1+4*p2-p3)*t*t+(3*p1-p0-3*p2+p3)*t*t*t)}
   for(i=0;i<a.length-1;i++){var A=a[i-1]||a[i],B=a[i],C=a[i+1],D=a[i+2]||C,P=B;if(B[0]===C[0]&&B[1]===C[1])continue;for(j=1;j<=n;j++){var t=j/n,q=[c(A[0],B[0],C[0],D[0],t),c(A[1],B[1],C[1],D[1],t),B[2]+(C[2]-B[2])*t];g.lineWidth=lw*q[2];g.beginPath();g.moveTo(x+P[0]*k,y+P[1]*k);g.lineTo(x+q[0]*k,y+q[1]*k);g.stroke();P=q}}g.restore()}
- async function certCv(p,sg){var c=document.createElement('canvas'),w=1754,h=1240,m=w/2,g=c.getContext('2d'),i,RED='#8c2a20',GOLD='#d9a32f',INK='#4a1712',TAU=Math.PI*2;c.width=w;c.height=h;
-  try{await Promise.race([Promise.all(['98px Chonburi','700 82px Kanit','600 38px Kanit','500 34px Sarabun'].map(function(f){return document.fonts.load(f,'กA')})),new Promise(function(r){setTimeout(r,3000)})])}catch(e){}
-  var ims=await Promise.all([loadImg(CREST),loadImg(img(p.ch))]);
-  function both(f){f(1);g.save();g.translate(w,0);g.scale(-1,1);f(-1);g.restore()}
-  function rr(x,y,W1,H1,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+W1,y,x+W1,y+H1,r);g.arcTo(x+W1,y+H1,x,y+H1,r);g.arcTo(x,y+H1,x,y,r);g.arcTo(x,y,x+W1,y,r);g.closePath()}
-  function gold(y0,y1){var a=g.createLinearGradient(0,y0,0,y1);a.addColorStop(0,'#f3cf6b');a.addColorStop(.5,'#d9a32f');a.addColorStop(1,'#b97f1c');return a}
-  // กรอบแดงกับลายประแจจีน ซ้ายขวาเป็นเงาสะท้อนกัน
-  g.fillStyle=RED;g.fillRect(0,0,w,h);var B=62;
-  g.strokeStyle='#e6b954';g.lineWidth=4;g.lineJoin='miter';
-  function key(x,y,r,f){g.save();g.translate(x,y);g.rotate(r);g.scale(f,1);g.beginPath();[[-18,18],[-18,-18],[18,-18],[18,10],[-8,10],[-8,-7],[8,-7],[8,1]].forEach(function(q,k){k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.stroke();g.restore()}
-  var nx=34,ny=24,sx=(w-B)/nx,sy=(h-B)/ny;for(i=1;i<nx;i++){var f=i<nx/2?1:-1;if(i===nx/2)continue;key(B/2+i*sx,B/2,0,f);key(B/2+i*sx,h-B/2,Math.PI,-f)}for(i=1;i<ny;i++){if(i===ny/2)continue;f=i<ny/2?-1:1;key(B/2,B/2+i*sy,-Math.PI/2,f);key(w-B/2,B/2+i*sy,Math.PI/2,-f)}
-  [[B/2,B/2],[w-B/2,B/2],[B/2,h-B/2],[w-B/2,h-B/2],[m,B/2],[m,h-B/2],[B/2,h/2],[w-B/2,h/2]].forEach(function(q){g.save();g.translate(q[0],q[1]);g.rotate(Math.PI/4);g.fillStyle='#e6b954';g.fillRect(-14,-14,28,28);g.fillStyle=RED;g.fillRect(-7,-7,14,14);g.restore()});
-  g.fillStyle=gold(B,h-B);g.fillRect(B,B,w-2*B,h-2*B);
-  var a=B+7;g.save();g.beginPath();g.rect(a,a,w-2*a,h-2*a);g.clip();
-  var bg=g.createRadialGradient(m,h*.45,100,m,h*.45,w*.6);bg.addColorStop(0,'#fffdf6');bg.addColorStop(1,'#fbeccb');g.fillStyle=bg;g.fillRect(a,a,w-2*a,h-2*a);
-  // ทิวเขาและเมฆจาง ๆ ด้านล่าง
-  both(function(){[['#f6e2b8',930,[[0,0],[90,-70],[190,-150],[290,-40],[380,-95],[500,10],[640,60],[880,90]]],['#f0d5a0',1040,[[0,-60],[110,-130],[220,-20],[330,-60],[470,40],[640,75],[880,90]]]].forEach(function(q){g.fillStyle=q[0];g.beginPath();g.moveTo(0,h);var P=q[2];g.lineTo(0,q[1]+P[0][1]);for(var k=0;k<P.length-1;k++){var u=P[k],v=P[k+1],mx=(u[0]+v[0])/2;g.bezierCurveTo(mx,q[1]+u[1],mx,q[1]+v[1],v[0],q[1]+v[1])}g.lineTo(m+1,h);g.fill()})});
-  g.restore();
-  // เส้นกรอบในมุมหักแบบจีน
-  g.strokeStyle=RED;g.lineWidth=3;var e=a+20,q=40;g.beginPath();[[e+q,e],[w-e-q,e],[w-e-q,e+q],[w-e,e+q],[w-e,h-e-q],[w-e-q,h-e-q],[w-e-q,h-e],[e+q,h-e],[e+q,h-e-q],[e,h-e-q],[e,e+q],[e+q,e+q]].forEach(function(z,k){k?g.lineTo(z[0],z[1]):g.moveTo(z[0],z[1])});g.closePath();g.stroke();
-  g.strokeStyle=GOLD;g.lineWidth=3;[[e,e],[w-e-q,e],[e,h-e-q],[w-e-q,h-e-q]].forEach(function(z){g.strokeRect(z[0]+4,z[1]+4,q-12,q-12);g.fillStyle=RED;g.fillRect(z[0]+12,z[1]+12,q-28,q-28)});
-  // โคมแดงสองข้าง
-  function lamp(x,y,s){g.strokeStyle=GOLD;g.lineWidth=3;g.beginPath();g.moveTo(x,e);g.lineTo(x,y);g.stroke();g.save();g.translate(x,y);g.scale(s,s);
-   g.strokeStyle=RED;g.lineWidth=3;for(var k=-2;k<3;k++){g.beginPath();g.moveTo(k*3,92);g.lineTo(k*6,142);g.stroke()}
-   var l=g.createRadialGradient(-14,36,6,0,44,66);l.addColorStop(0,'#e8573f');l.addColorStop(1,'#9c2418');g.fillStyle=l;g.beginPath();g.ellipse(0,45,56,42,0,0,TAU);g.fill();
-   g.strokeStyle='#f0b952';g.lineWidth=2;[20,41].forEach(function(z){g.beginPath();g.ellipse(0,45,z,42,0,0,TAU);g.stroke()});g.beginPath();g.moveTo(0,3);g.lineTo(0,87);g.stroke();
-   g.fillStyle=GOLD;rr(-26,-6,52,13,4);g.fill();rr(-26,83,52,13,4);g.fill();g.restore()}
-  both(function(){lamp(262,170,1.12);lamp(404,118,.78)});
-  g.textAlign='center';function t(s,x,y,f,col,mx){var z=f[1];do{g.font=f[0]+' '+z+'px '+f[2];z-=2}while(mx&&g.measureText(s).width>mx);g.fillStyle=col;g.fillText(s,x,y)}
-  function dia(x,y,r,col){g.fillStyle=col;g.beginPath();g.moveTo(x-r,y);g.lineTo(x,y-r);g.lineTo(x+r,y);g.lineTo(x,y+r);g.fill()}
-  if(ims[0]){var ch=222,cw=ch*ims[0].width/ims[0].height;g.drawImage(ims[0],m-cw/2,99,cw,ch)}
-  t('โรงเรียนกระทุ่มแบน "วิเศษสมุทคุณ"',m,364,['600',36,'Kanit'],INK);t('เกียรติบัตร',m,468,['400',98,'Chonburi'],RED);t('ขอมอบให้ไว้เพื่อแสดงว่า',m,524,['500',32,'Sarabun'],'#6b4a30');
-  t(p.full,m,622,['700',84,'Kanit'],INK,1180);
-  both(function(){var l=g.createLinearGradient(m-430,0,m-26,0);l.addColorStop(0,'rgba(217,163,47,0)');l.addColorStop(.4,GOLD);g.fillStyle=l;g.fillRect(m-430,656,404,4)});dia(m,658,12,RED);dia(m-26,658,6,GOLD);dia(m+26,658,6,GOLD);
-  t('ได้เข้าร่วมกิจกรรมบอร์ดเกม 3 มิติ วิชาภาษาไทย ชั้นมัธยมศึกษาปีที่ 6',m,714,['500',34,'Sarabun'],'#3b1f10');t('สามก๊ก ตอน กวนอูไปรับราชการกับโจโฉ',m,780,['400',50,'Chonburi'],RED);
-  // แถบผลงาน 3 ช่อง
-  var bw=860,by=812,bh=84;g.fillStyle='#fffaf0';rr(m-bw/2,by,bw,bh,bh/2);g.fill();g.strokeStyle=GOLD;g.lineWidth=3;g.stroke();
-  [['ตอบถูก',p.ok+' จาก '+(p.ok+p.no)+' ข้อ'],['ยึดเมือง',(p.fc||0)+' เมือง'],['ภารกิจตัวละคร',p.done?'สำเร็จ':'ลงมือทำแล้ว']].forEach(function(b,k){var x=m+(k-1)*bw/3;t(b[0],x,by+33,['500',24,'Sarabun'],'#6b4a30');t(b[1],x,by+69,['600',32,'Kanit'],INK);if(k)dia(x-bw/6,by+bh/2,7,RED)});
-  // เหรียญซ้าย: ตัวละคร  เหรียญขวา: คะแนน ขนาดและระดับเดียวกัน
-  var cy=994,r=86,X1=322,X2=w-322;
-  function ring(x,col){g.save();g.shadowColor='rgba(74,23,18,.28)';g.shadowBlur=16;g.shadowOffsetY=6;g.fillStyle=gold(cy-r-10,cy+r+10);g.beginPath();g.arc(x,cy,r+10,0,TAU);g.fill();g.restore();g.fillStyle=col;g.beginPath();g.arc(x,cy,r+1,0,TAU);g.fill()}
-  function label(x,s){g.font='600 26px Kanit';var W1=g.measureText(s).width+48;g.fillStyle=RED;rr(x-W1/2,cy+r,W1,44,22);g.fill();g.strokeStyle='#f0c763';g.lineWidth=3;g.stroke();g.fillStyle='#fff3d0';g.fillText(s,x,cy+r+31)}
-  ring(X1,W.KC[CH[p.ch].k]);if(ims[1]){var F=FACE[p.ch],D=r*2-6,W2=D*2.4,H2=W2*ims[1].height/ims[1].width;g.save();g.beginPath();g.arc(X1,cy,D/2,0,TAU);g.clip();g.drawImage(ims[1],X1-W2*F[0],cy+2-H2*F[1],W2,H2);g.restore()}label(X1,'รับบทเป็น'+CH[p.ch].n);
-  ring(X2,RED);g.strokeStyle='#f0c763';g.lineWidth=2;g.beginPath();g.arc(X2,cy,r-9,0,TAU);g.stroke();t(String(p.score),X2,cy+22,['700',68,'Kanit'],'#ffdf8f',130);label(X2,'คะแนนในเกม');
-  var d=new Date();t('ให้ไว้ ณ วันที่ '+d.getDate()+' '+['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'][d.getMonth()]+' พุทธศักราช '+(d.getFullYear()+543),m,936,['500',30,'Sarabun'],'#3b1f10');
-  g.strokeStyle='#8a6a45';g.lineWidth=2;g.beginPath();g.moveTo(m-190,1044);g.lineTo(m+190,1044);g.stroke();if(sg)drawSign(g,sg,m,948,103,3.1);t('ครูอาจารี ชูสุวรรณ',m,1084,['600',32,'Kanit'],INK);t('ผู้สอนวิชาภาษาไทย ม.6',m,1119,['500',27,'Sarabun'],'#5a3a24');return c}
+ /* ===== เกียรติบัตร 3 แบบ ===== */
+ var CERTS=(function(){
+// แบบ ข และ ค  (แบบ ก คือ certCv เดิม)
+var MON=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+function pen(w,h){var c=document.createElement('canvas'),g=c.getContext('2d');c.width=w;c.height=h;
+ var o={c:c,g:g,t:function(s,x,y,f,col,mx,al){var z=f[1];g.textAlign=al||'center';do{g.font=f[0]+' '+z+'px '+f[2];z-=2}while(mx&&g.measureText(s).width>mx);g.fillStyle=col;g.fillText(s,x,y);return g.measureText(s).width},
+ rr:function(x,y,W,H,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+W,y,x+W,y+H,r);g.arcTo(x+W,y+H,x,y+H,r);g.arcTo(x,y+H,x,y,r);g.arcTo(x,y,x+W,y,r);g.closePath()},
+ lin:function(x0,y0,x1,y1,s){var l=g.createLinearGradient(x0,y0,x1,y1);s.forEach(function(q){l.addColorStop(q[0],q[1])});return l},
+ dia:function(x,y,r,col){g.fillStyle=col;g.beginPath();g.moveTo(x-r,y);g.lineTo(x,y-r);g.lineTo(x+r,y);g.lineTo(x,y+r);g.fill()},
+ day:function(){var d=new Date();return d.getDate()+' '+MON[d.getMonth()]+' พุทธศักราช '+(d.getFullYear()+543)}};return o}
+var DONE=function(p){return p.done?'สำเร็จ':'ลงมือทำแล้ว'};
+// ลูกแก้วภาพตัวละคร
+function orb(g,im,F,x,y,r){if(!im)return;var D=r*2,W2=D*2.4,H2=W2*im.height/im.width;g.save();g.beginPath();g.arc(x,y,r,0,7);g.clip();g.drawImage(im,x-W2*F[0],y-H2*F[1]+2,W2,H2);g.restore()}
+
+
+function waves(g,x0,y0,x1,y1,col,a,S){g.strokeStyle='rgba(255,255,255,'+a+')';g.lineWidth=3;for(var j=0,y=y0;y<y1+S;j++,y+=S/2)for(var x=x0-S+(j%2)*S;x<x1+S;x+=S*2){g.fillStyle=col;g.beginPath();g.arc(x,y,S,Math.PI,0);g.fill();[.96,.65,.33].forEach(function(r){g.beginPath();g.arc(x,y,S*r,Math.PI,0);g.stroke()})}}
+function tiles(P,p,x,y,W,H,bg,mut,ink,gap){[['ตอบถูก',p.ok+' จาก '+(p.ok+p.no)+' ข้อ'],['ยึดเมือง',p.fc+' เมือง'],['ภารกิจตัวละคร',DONE(p)]].forEach(function(b,k){var w=(W-gap*2)/3,X=x+k*(w+gap);P.g.fillStyle=bg;P.rr(X,y,w,H,18);P.g.fill();P.t(b[0],X+w/2,y+H*.38,['500',27,'Sarabun'],mut);P.t(b[1],X+w/2,y+H*.8,['700',40,'Kanit'],ink,w-40)})}
+
+/* แบบ ก: โค้งแดงสดใส จัดกลาง */
+function certA(p,sg,crest,card,F,kc,name){var w=1754,h=1240,m=w/2,P=pen(w,h),g=P.g,t=P.t,RED='#d23f2c',SUN='#ffc64a',INK='#2b1712',MUT='#7a5d50';
+ g.fillStyle='#fffdf9';g.fillRect(0,0,w,h);g.translate(0,-28);
+ g.save();g.beginPath();g.moveTo(0,0);g.lineTo(w,0);g.lineTo(w,150);g.quadraticCurveTo(m,330,0,150);g.closePath();g.clip();g.fillStyle=RED;g.fillRect(0,0,w,300);waves(g,0,0,w,300,RED,.15,48);g.restore();
+ g.strokeStyle=SUN;g.lineWidth=10;g.beginPath();g.moveTo(-10,151);g.quadraticCurveTo(m,337,w+10,151);g.stroke();
+
+ function lamp(x,y0,y,k){g.strokeStyle=SUN;g.lineWidth=4;g.beginPath();g.moveTo(x,y0);g.lineTo(x,y);g.stroke();g.save();g.translate(x,y);g.scale(k,k);g.lineCap='round';g.strokeStyle=RED;g.lineWidth=4;[-9,0,9].forEach(function(q){g.beginPath();g.moveTo(q*.6,100);g.lineTo(q,142);g.stroke()});g.fillStyle=RED;g.beginPath();g.ellipse(0,50,60,45,0,0,7);g.fill();g.strokeStyle='rgba(255,198,74,.85)';g.lineWidth=3;[22,44].forEach(function(q){g.beginPath();g.ellipse(0,50,q,45,0,0,7);g.stroke()});g.fillStyle=SUN;P.rr(-28,-4,56,14,6);g.fill();P.rr(-28,90,56,14,6);g.fill();g.restore()}
+ function both(f){f();g.save();g.translate(w,0);g.scale(-1,1);f();g.restore()}
+ both(function(){lamp(214,186,300,1.15);lamp(372,214,262,.78);
+  g.strokeStyle=RED;g.lineWidth=6;g.lineJoin='miter';g.lineCap='butt';g.beginPath();[[44,1144],[44,1226],[126,1226],[126,1199],[71,1199],[71,1171],[98,1171],[98,1185]].forEach(function(q,k){k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.stroke();g.strokeStyle=SUN;g.lineWidth=4;g.beginPath();g.moveTo(44,1126);g.lineTo(44,1040);g.moveTo(144,1226);g.lineTo(430,1226);g.stroke()});
+ g.fillStyle='#fffdf9';g.beginPath();g.arc(m,214,138,0,7);g.fill();var ch=222,cw=ch*(crest?crest.width/crest.height:.56);if(crest)g.drawImage(crest,m-cw/2,102,cw,ch);
+ t('โรงเรียนกระทุ่มแบน "วิเศษสมุทคุณ"',m,398,['600',36,'Kanit'],INK);t('เกียรติบัตร',m,522,['400',122,'Chonburi'],RED);
+ t('ขอมอบให้ไว้เพื่อแสดงว่า',m,584,['500',32,'Sarabun'],MUT);t(p.full,m,688,['700',92,'Kanit'],INK,1240);g.fillStyle=SUN;P.rr(m-75,716,150,9,4.5);g.fill();
+ t('ได้เข้าร่วมกิจกรรมบอร์ดเกม 3 มิติ วิชาภาษาไทย ชั้นมัธยมศึกษาปีที่ 6',m,782,['500',34,'Sarabun'],INK);t('สามก๊ก ตอน กวนอูไปรับราชการกับโจโฉ',m,850,['400',52,'Chonburi'],RED);
+ tiles(P,p,m-430,886,860,104,'#fdf0e3',MUT,INK,20);
+ if(sg)drawSign(g,sg,m,1004,98,3.3);g.strokeStyle='#cdb8a8';g.lineWidth=2;g.beginPath();g.moveTo(m-200,1102);g.lineTo(m+200,1102);g.stroke();
+ t('ครูอาจารี ชูสุวรรณ',m,1140,['600',33,'Kanit'],INK);t('ผู้สอนวิชาภาษาไทย ม.6',m,1174,['500',27,'Sarabun'],MUT);t('ให้ไว้ ณ วันที่ '+P.day(),m,1210,['500',27,'Sarabun'],MUT);
+ [256,w-256].forEach(function(x,k){var y=982,r=112;g.fillStyle=SUN;g.beginPath();g.arc(x,y,r+10,0,7);g.fill();if(!k)orb(g,card,F,x,y,r);else{g.fillStyle=RED;g.beginPath();g.arc(x,y,r,0,7);g.fill();t(String(p.score),x,y+31,['700',90,'Kanit'],'#fff',r*1.7)}
+  t(k?'คะแนนในเกม':'รับบทเป็น'+name,x,1146,['600',33,'Kanit'],INK)});return P.c}
+
+/* แบบ ข: คืนโคม ภาพอยู่แผงขวา ข้อความบนพื้นขาว */
+function certB(p,sg,crest,card,F,kc,name){var w=1754,h=1240,P=pen(w,h),g=P.g,t=P.t,X=112,RW=980,cx=1462,i,NAVY='#2c3580',INK='#1e2145',MUT='#666a8c',SUN='#ffc64a',OR='#f2784b';
+ g.fillStyle='#ffffff';g.fillRect(0,0,w,h);
+ function edge(d){g.beginPath();g.moveTo(w,0);g.lineTo(1250+d,0);g.quadraticCurveTo(1060+d,h/2,1250+d,h);g.lineTo(w,h);g.closePath()}
+
+ g.fillStyle=SUN;g.fillRect(0,0,1260,16);g.fillRect(0,h-16,1260,16);g.fillRect(0,0,16,h);
+ g.strokeStyle=SUN;g.lineWidth=3.5;g.beginPath();[[1260,38],[78,38],[78,78],[38,78],[38,h-78],[78,h-78],[78,h-38],[1260,h-38]].forEach(function(q,k){k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.stroke();g.strokeRect(40,40,24,24);g.strokeRect(40,h-64,24,24);
+ edge(-12);g.fillStyle=SUN;g.fill();g.save();edge(0);g.clip();g.fillStyle=P.lin(0,0,0,h,[[0,'#232a6b'],[1,'#5a4fb0']]);g.fillRect(1100,0,700,h);
+ [[1300,90,3],[1392,210,2.4],[1680,84,3],[1560,130,2.2],[1236,330,2.4],[1700,640,2.6],[1216,560,2.6],[1268,700,2.2],[1640,760,2.2]].forEach(function(q){g.fillStyle='rgba(255,246,214,.85)';g.beginPath();g.arc(q[0],q[1],q[2]*1.5,0,7);g.fill()});
+ [['#483e98',1010,70],['#372f7f',1080,50]].forEach(function(q,k){g.fillStyle=q[0];g.beginPath();g.moveTo(1100,h);g.lineTo(1100,q[1]);g.bezierCurveTo(1240,q[1]-q[2]*2.2,1330,q[1]+q[2],1480,q[1]-10);g.bezierCurveTo(1600,q[1]-q[2]*1.6,1680,q[1]-q[2],w,q[1]-q[2]*(k?1.9:.4));g.lineTo(w,h);g.fill()});
+ g.fillStyle='#ffe9a8';g.beginPath();g.arc(cx,452,226,0,7);g.fill();
+ function lan(x,y,k){g.save();g.translate(x,y);g.scale(k,k);g.fillStyle=OR;g.beginPath();g.moveTo(-18,32);g.bezierCurveTo(-30,2,-32,-36,0,-38);g.bezierCurveTo(32,-36,30,2,18,32);g.closePath();g.fill();g.fillStyle='#ffd777';g.beginPath();g.moveTo(-9,32);g.bezierCurveTo(-15,8,-13,-14,0,-16);g.bezierCurveTo(13,-14,15,8,9,32);g.closePath();g.fill();g.fillStyle='#c94f2c';P.rr(-20,30,40,6,3);g.fill();g.restore()}
+ orb(g,card,F,cx,452,200);[[1330,170,1.35],[1662,206,1],[1262,716,.85],[1694,724,1.15],[1560,70,.62]].forEach(function(q){lan(q[0],q[1],q[2])});
+ t('รับบทเป็น',cx,752,['500',32,'Sarabun'],'#dcdcff');t(name,cx,826,['400',70,'Chonburi'],'#ffe08a');
+ g.fillStyle='#fff';P.rr(cx-190,1020,380,126,24);g.fill();t('คะแนนในเกม',cx-82,1094,['600',30,'Kanit'],INK);t(String(p.score),cx+104,1108,['700',76,'Kanit'],OR,150);g.restore();
+ var hh=168,hw=hh*(crest?crest.width/crest.height:.56);if(crest)g.drawImage(crest,X,92,hw,hh);t('โรงเรียนกระทุ่มแบน "วิเศษสมุทคุณ"',X+hw+28,172,['600',36,'Kanit'],INK,0,'left');t('กลุ่มสาระการเรียนรู้ภาษาไทย',X+hw+28,218,['500',29,'Sarabun'],MUT,0,'left');
+ t('เกียรติบัตร',X-4,398,['400',124,'Chonburi'],NAVY,0,'left');t('ขอมอบให้ไว้เพื่อแสดงว่า',X,470,['500',32,'Sarabun'],MUT,0,'left');t(p.full,X,574,['700',90,'Kanit'],INK,RW,'left');g.fillStyle=OR;P.rr(X,604,150,9,4.5);g.fill();
+ t('ได้เข้าร่วมกิจกรรมบอร์ดเกม 3 มิติ วิชาภาษาไทย ชั้นมัธยมศึกษาปีที่ 6',X,676,['500',33,'Sarabun'],INK,RW,'left');t('สามก๊ก ตอน กวนอูไปรับราชการกับโจโฉ',X,746,['400',52,'Chonburi'],NAVY,RW,'left');
+ tiles(P,p,X,790,RW-20,120,'#eff0fb',MUT,INK,22);
+ var sx=X+215;if(sg)drawSign(g,sg,sx,952,118,3.5);g.strokeStyle='#b9bcd6';g.lineWidth=2;g.beginPath();g.moveTo(X,1068);g.lineTo(X+430,1068);g.stroke();t('ครูอาจารี ชูสุวรรณ',sx,1112,['600',34,'Kanit'],INK);t('ผู้สอนวิชาภาษาไทย ม.6',sx,1150,['500',28,'Sarabun'],MUT);
+ t('ให้ไว้ ณ วันที่',X+RW-20,1112,['500',28,'Sarabun'],MUT,0,'right');t(P.day(),X+RW-20,1152,['600',31,'Kanit'],INK,0,'right');return P.c}
+
+/* แบบ ค: การ์ดขุนพล สีเปลี่ยนตามก๊ก */
+function certC(p,sg,crest,card,F,kc,name,kn){var w=1754,h=1240,P=pen(w,h),g=P.g,t=P.t,L=610,X=720,RW=w-X-90,i,j,INK='#24170f',MUT='#6a5848',GOLD='#d9a32f';
+ g.fillStyle='#fffdf8';g.fillRect(0,0,w,h);
+ // แผงซ้ายลายเกล็ดเมฆ
+ g.save();g.beginPath();g.rect(0,0,L,h);g.clip();g.fillStyle=kc;g.fillRect(0,0,L,h);g.strokeStyle='rgba(255,255,255,.13)';g.lineWidth=3;for(j=0;j<30;j++)for(i=-1;i<8;i++){var x=i*96+(j%2)*48,y=j*48;g.fillStyle=kc;g.beginPath();g.arc(x,y,48,Math.PI,0);g.fill();[46,31,16].forEach(function(r){g.beginPath();g.arc(x,y,r,Math.PI,0);g.stroke()})}g.restore();
+ g.fillStyle=GOLD;g.fillRect(L,0,10,h);
+ var cw=450,ch=card?cw*card.height/card.width:600,cx=(L-cw)/2,cy=150;g.save();g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=34;g.shadowOffsetY=14;g.fillStyle='#f3cf6b';P.rr(cx-10,cy-10,cw+20,ch+20,26);g.fill();g.restore();g.save();P.rr(cx,cy,cw,ch,18);g.clip();if(card)g.drawImage(card,cx,cy,cw,ch);g.restore();
+ t('รับบทเป็น',L/2,cy+ch+78,['500',30,'Sarabun'],'rgba(255,255,255,.9)');t(name,L/2,cy+ch+142,['400',62,'Chonburi'],'#ffe7a6');
+ var py=cy+ch+176;g.fillStyle='#fffdf8';P.rr(L/2-190,py,380,136,20);g.fill();t('คะแนนในเกม',L/2-82,py+80,['600',30,'Kanit'],INK);t(String(p.score),L/2+104,py+92,['700',76,'Kanit'],kc,160);
+ // ด้านขวา
+ var hh=168,hw=hh*(crest?crest.width/crest.height:.56);if(crest)g.drawImage(crest,X,78,hw,hh);t('โรงเรียนกระทุ่มแบน "วิเศษสมุทคุณ"',X+hw+28,158,['600',36,'Kanit'],INK,0,'left');t('กลุ่มสาระการเรียนรู้ภาษาไทย',X+hw+28,204,['500',29,'Sarabun'],MUT,0,'left');
+ t('เกียรติบัตร',X-4,398,['400',124,'Chonburi'],kc,0,'left');
+ t('ขอมอบให้ไว้เพื่อแสดงว่า',X,470,['500',32,'Sarabun'],MUT,0,'left');t(p.full,X,574,['700',90,'Kanit'],INK,RW,'left');g.fillStyle=GOLD;g.fillRect(X,606,RW,5);g.fillStyle=kc;g.fillRect(X,606,150,5);
+ t('ได้เข้าร่วมกิจกรรมบอร์ดเกม 3 มิติ วิชาภาษาไทย ชั้นมัธยมศึกษาปีที่ 6',X,672,['500',33,'Sarabun'],INK,RW,'left');t('สามก๊ก ตอน กวนอูไปรับราชการกับโจโฉ',X,742,['400',52,'Chonburi'],kc,RW,'left');
+ [['ตอบถูก',p.ok+' จาก '+(p.ok+p.no)+' ข้อ'],['ยึดเมือง',p.fc+' เมือง'],['ภารกิจตัวละคร',DONE(p)]].forEach(function(b,k){var x=X+k*(RW+24)/3;g.fillStyle='#f8efdc';P.rr(x,788,(RW+24)/3-24,124,16);g.fill();t(b[0],x+26,834,['500',27,'Sarabun'],MUT,0,'left');t(b[1],x+26,886,['700',42,'Kanit'],INK,(RW+24)/3-76,'left')});
+ var sx=X+215;if(sg)drawSign(g,sg,sx,952,118,3.5);g.strokeStyle='#b9a98f';g.lineWidth=2;g.beginPath();g.moveTo(X,1068);g.lineTo(X+430,1068);g.stroke();t('ครูอาจารี ชูสุวรรณ',sx,1112,['600',34,'Kanit'],INK);t('ผู้สอนวิชาภาษาไทย ม.6',sx,1150,['500',28,'Sarabun'],MUT);
+ t('ให้ไว้ ณ วันที่',w-90,1112,['500',28,'Sarabun'],MUT,0,'right');t(P.day(),w-90,1152,['600',31,'Kanit'],INK,0,'right');
+ // ตราประทับ
+ g.save();g.translate(w-168,1000);g.rotate(-.07);g.fillStyle='#b5301f';P.rr(-74,-62,148,124,14);g.fill();g.strokeStyle='#fffdf8';g.lineWidth=4;P.rr(-64,-52,128,104,8);g.stroke();t('ดินแดน',0,-6,['400',29,'Chonburi'],'#fffdf8');t('สามก๊ก',0,34,['400',33,'Chonburi'],'#fffdf8');g.restore();return P.c}
+
+ return[{k:'red',n:'โค้งแดงสดใส',f:certA},{k:'night',n:'คืนโคมขงเบ้ง',f:certB},{k:'card',n:'การ์ดขุนพล',f:certC}]})();
+ // ภาพการ์ดคมชัด โหลดครั้งเดียวเมื่อใช้ ถ้าโหลดไม่ได้ใช้ภาพในเกมแทน
+ var cardsP=null;function cardImg(k){if(!cardsP)cardsP=new Promise(function(r){if(window.CARDS)return r();var s=document.createElement('script');s.src='cards.js';s.onload=s.onerror=r;setTimeout(r,8000);document.head.appendChild(s)});return cardsP.then(function(){return window.CARDS&&CARDS[k]?loadImg(CARDS[k]):null}).then(function(i){return i||loadImg(img(k))})}
+ async function certCv(p,sg,k){
+  try{await Promise.race([Promise.all(['98px Chonburi','700 82px Kanit','600 38px Kanit','500 34px Kanit','500 34px Sarabun'].map(function(f){return document.fonts.load(f,'กA')})),new Promise(function(r){setTimeout(r,3000)})])}catch(e){}
+  var ims=await Promise.all([loadImg(CREST),cardImg(p.ch)]),q=CH[p.ch];var c=CERTS[k||0].f(p,sg,ims[0],ims[1],FACE[p.ch]||[.485,.47],W.KC[q.k],q.n,REG[q.k]);if(p.demo){var g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.translate(c.width/2,c.height/2);g.rotate(-.42);g.textAlign='center';g.font='700 300px Kanit';g.fillStyle='rgba(120,110,100,.13)';g.fillText('ตัวอย่าง',0,100)}return c}
  var dl=null,dlOk=!!GAS;if(!GAS)(async function(){try{dl=window.claude&&claude.use?await claude.use('downloads'):null;dlOk=!!dl}catch(e){}})();
- async function cert(p,l){var c,u,sg=null,wait='<p style="text-align:center;font:600 20px Kanit;padding:26px 0">กำลังจัดทำเกียรติบัตร…</p>';openMod(wait,'cert');$('mod').onclick=null;
-  try{sg=await getSign(p);c=await certCv(p,sg);u=c.toDataURL('image/png')}catch(e){console.error(e);closeMod();settle();return err('จัดทำเกียรติบัตรไม่สำเร็จ กรุณากดรับอีกครั้ง')}if(modal!=='cert')return;
-  openMod('<h2 style="color:var(--red)">เกียรติบัตรของ '+E(p.full)+'</h2><img src="'+u+'" alt="เกียรติบัตรของ '+E(p.full)+'" style="width:100%;border-radius:8px;margin-top:10px;display:block"><p class="tnote">'+X('บนโทรศัพท์ แตะภาพค้างไว้เพื่อบันทึกได้เช่นกัน')+'</p>'+(GAS&&R.host&&V&&V.rec&&!sg?'<p class="hint">'+X('สำหรับคุณครู: ใบนี้ยังไม่มีลายเซ็น ตรวจว่าวางไฟล์ Code.gs ชุดล่าสุด และสร้าง New version แล้ว')+'</p>':'')+'<div class="act" style="margin-top:12px">'+(dlOk?'<button class="g" id="dw">บันทึกภาพ</button>':'')+'<button class="o" id="cls">กลับ</button></div>','cert');$('mod').onclick=null;
+ async function cert(p,l){var C=[],S=[],sg=null,cur=0,i,wait='<p style="text-align:center;font:600 20px Kanit;padding:26px 0">กำลังจัดทำเกียรติบัตร…</p>';openMod(wait,'cert');$('mod').onclick=null;
+  try{var sv=localStorage.getItem('sk_cert');CERTS.forEach(function(q,i){if(q.k===sv)cur=i})}catch(e){}
+  try{sg=await getSign(p);for(i=0;i<CERTS.length;i++){C[i]=await certCv(p,sg,i);var s=document.createElement('canvas');s.width=440;s.height=311;s.getContext('2d').drawImage(C[i],0,0,440,311);S[i]=s.toDataURL('image/jpeg',.86)}}catch(e){console.error(e);closeMod();settle();return err('จัดทำเกียรติบัตรไม่สำเร็จ กรุณากดรับอีกครั้ง')}if(modal!=='cert')return;
+  openMod('<h2 style="color:var(--red)">เลือกแบบเกียรติบัตร</h2><p style="margin-top:2px">'+X('แตะภาพเล็กเพื่อเปลี่ยนแบบ บันทึกได้ทุกแบบ')+'</p><div class="cpk" role="group" aria-label="แบบเกียรติบัตร">'+CERTS.map(function(q,i){return'<button type="button" data-k="'+i+'"><img src="'+S[i]+'" alt=""><span>'+q.n+'</span></button>'}).join('')+'</div><img id="cbig" alt="" style="width:100%;aspect-ratio:1754/1240;border-radius:8px;display:block;border:1px solid #e0c48c"><p class="tnote">'+X('บนโทรศัพท์ แตะภาพใหญ่ค้างไว้เพื่อบันทึกได้เช่นกัน')+'</p>'+(p.demo?'<p class="hint">'+X('ภาพตัวอย่างไม่มีลายเซ็น ลายเซ็นครูจะขึ้นเองเมื่อนักเรียนเล่นจบในห้องที่เก็บคะแนนรายบุคคล')+'</p>':'')+(GAS&&R.host&&V&&V.rec&&!sg?'<p class="hint">'+X('สำหรับคุณครู: ใบนี้ยังไม่มีลายเซ็น ตรวจว่าวางไฟล์ Code.gs ชุดล่าสุด และสร้าง New version แล้ว')+'</p>':'')+'<div class="act" style="margin-top:12px">'+(dlOk?'<button class="g" id="dw">บันทึกภาพ</button>':'')+'<button class="o" id="cls">กลับ</button></div>','cert');
+  function sel(i){cur=i;$('cbig').src=C[i].toDataURL('image/png');$('cbig').alt='เกียรติบัตรของ '+p.full+' แบบ'+CERTS[i].n;document.querySelectorAll('.cpk button').forEach(function(b,k){b.setAttribute('aria-pressed',k===i)});try{localStorage.setItem('sk_cert',CERTS[i].k)}catch(e){}}sel(cur);
+  $('mod').onclick=function(e){var b=e.target.closest('[data-k]');if(b)sel(+b.dataset.k)};
   $('cls').onclick=function(){closeMod();if(l)certs(l);else settle()};
-  if($('dw'))$('dw').onclick=function(){var b=this,fn='เกียรติบัตร-'+p.full.replace(/[^\u0E00-\u0E7FA-Za-z0-9]+/g,'-')+'.png';b.disabled=true;c.toBlob(async function(f){try{if(dl)await dl.save({filename:fn,data:f});else{var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=fn;document.body.appendChild(a);a.click();a.remove()}}catch(e){err('บันทึกไม่สำเร็จ ลองแตะภาพค้างไว้เพื่อบันทึก')}b.disabled=false},'image/png')}}
+  if($('dw'))$('dw').onclick=function(){var b=this,fn='เกียรติบัตร-'+p.full.replace(/[^\u0E00-\u0E7FA-Za-z0-9]+/g,'-')+'-'+CERTS[cur].n+'.png';b.disabled=true;C[cur].toBlob(async function(f){try{if(dl)await dl.save({filename:fn,data:f});else{var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=fn;document.body.appendChild(a);a.click();a.remove()}}catch(e){err('บันทึกไม่สำเร็จ ลองแตะภาพค้างไว้เพื่อบันทึก')}b.disabled=false},'image/png')}}
  function catSum(a){return'<h3 style="margin:16px 0 8px;color:var(--red)">'+X(a.length>1?'ผลรวมทั้งห้องแยกตามด้าน':'ผลแยกตามด้าน')+'</h3><div class="cs">'+AR.map(function(c){var o=0,n=0;a.forEach(function(p){var q=p.cat&&p.cat[c[1]];if(q){o+=q[0];n+=q[1]}});return'<div><span>'+X(c[1])+'</span><em><i style="width:'+(n?o/n*100:0)+'%;background:'+c[0]+'"></i></em><b>'+(n?o+'/'+n:'-')+'</b></div>'}).join('')+'</div>'}
  var endSig='';
  function end(){if(modal&&modal!=='end')return;var a=rank(),sig=V.code+V.eid+JSON.stringify(V.pl.map(function(p){return p.tp})),re=modal==='end',sc=0;if(re){if(sig===endSig)return;sc=$('mod').firstChild.scrollTop}else W.focus(a[0].i);endSig=sig;dock('');
@@ -1027,7 +1075,7 @@ var W=(function(){
  document.addEventListener('visibilitychange',function(){if(ac)document.hidden?ac.suspend():ac.resume();if(!document.hidden)poll(1)});
  (async function(){try{await Promise.race([Promise.all(['700 40px Kanit','600 40px Kanit','500 30px Kanit'].map(function(f){return document.fonts.load(f,'กA')})),new Promise(function(r){setTimeout(r,3000)})])}catch(e){}
   try{W.init($('cv'))}catch(e){console.error(e);$('load').textContent='เครื่องนี้แสดงภาพ 3D ไม่ได้ ลองเปิดด้วย Chrome รุ่นล่าสุด';return}
-  $('load').hidden=true;show('home');W.spin();
+  $('load').hidden=true;show('home');W.spin();if(/[?&]cert\b/.test(location.search))return demoCert();
   var o=null;try{o=JSON.parse(localStorage.getItem('sk_me')||'null')}catch(e){}
   var want=BOOT.room;if(o&&o.code&&(!want||want===o.code)){try{R=o;took(await api({a:'get',code:o.code,ver:0}));poll();return}catch(e){leave()}}
   if(want){$('code').value=want;enter(want)}})();
