@@ -1,15 +1,7 @@
 <!DOCTYPE html>
 <html lang="th">
 <meta charset="utf-8">
-<script>
-/* Safari บนไอแพดและไอโฟนบางรุ่นไม่สนใจ textAlign ของข้อความไทยบน canvas จึงคำนวณตำแหน่งเอง */
-(()=>{const P=window.CanvasRenderingContext2D&&CanvasRenderingContext2D.prototype;if(!P||P.thFix)return;P.thFix=1;
- ['fillText','strokeText'].forEach(n=>{const o=P[n];P[n]=function(t,x,y,m){const a=this.textAlign,k=a==='center'?.5:a==='right'||a==='end'?1:0;t=String(t);
-  if(!k||!/[^\x00-\x7f]/.test(t))return o.apply(this,arguments);
-  let w=this.measureText(t).width;const mx=m!==undefined;if(mx)w=Math.min(w,m);this.textAlign='left';if(mx)o.call(this,t,x-w*k,y,m);else o.call(this,t,x-w*k,y);this.textAlign=a;};});})();
-</script>
-
-<script>
+<script src="thai-text-fix.js"></script><script>
 /* แก้ iPad/iPhone ไม่มีเสียง (ทำงานเฉพาะอุปกรณ์ iOS) */
 (function(){
   var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
